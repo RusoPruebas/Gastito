@@ -29,16 +29,19 @@ class GastosNotifier extends AsyncNotifier<List<Gasto>> {
   @override
   Future<List<Gasto>> build() => ref.watch(gastosRepositoryProvider).obtenerTodos();
 
+  // Guardamos y luego ponemos nosotros mismos la lista nueva en "state".
+  // (Antes usábamos ref.invalidateSelf() + await future, pero en Riverpod 3
+  // eso falla: al reconstruirse el provider, el "ref" viejo deja de valer.)
   Future<void> guardar(Gasto gasto) async {
-    await _repo.guardar(gasto);
-    ref.invalidateSelf(); // vuelve a leer la lista
-    await future;
+    final repo = _repo;
+    await repo.guardar(gasto);
+    state = AsyncData(await repo.obtenerTodos());
   }
 
   Future<void> borrar(String id) async {
-    await _repo.borrar(id);
-    ref.invalidateSelf();
-    await future;
+    final repo = _repo;
+    await repo.borrar(id);
+    state = AsyncData(await repo.obtenerTodos());
   }
 }
 
@@ -53,15 +56,15 @@ class CategoriasNotifier extends AsyncNotifier<List<Categoria>> {
       ref.watch(categoriasRepositoryProvider).obtenerTodas();
 
   Future<void> guardar(Categoria categoria) async {
-    await _repo.guardar(categoria);
-    ref.invalidateSelf();
-    await future;
+    final repo = _repo;
+    await repo.guardar(categoria);
+    state = AsyncData(await repo.obtenerTodas());
   }
 
   Future<void> borrar(String id) async {
-    await _repo.borrar(id);
-    ref.invalidateSelf();
-    await future;
+    final repo = _repo;
+    await repo.borrar(id);
+    state = AsyncData(await repo.obtenerTodas());
   }
 }
 
@@ -74,9 +77,9 @@ class PresupuestoNotifier extends AsyncNotifier<Presupuesto> {
   Future<Presupuesto> build() => ref.watch(presupuestoRepositoryProvider).obtener();
 
   Future<void> guardar(Presupuesto presupuesto) async {
-    await ref.read(presupuestoRepositoryProvider).guardar(presupuesto);
-    ref.invalidateSelf();
-    await future;
+    final repo = ref.read(presupuestoRepositoryProvider);
+    await repo.guardar(presupuesto);
+    state = AsyncData(await repo.obtener());
   }
 }
 

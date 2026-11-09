@@ -6,6 +6,7 @@ import '../features/estadisticas/estadisticas_screen.dart';
 import '../features/inicio/inicio_screen.dart';
 import '../features/movimientos/movimientos_screen.dart';
 import '../features/presupuesto/presupuesto_screen.dart';
+import '../models/gasto.dart';
 import '../widgets/shell_principal.dart';
 
 /// Todas las rutas (pantallas) de la app.
@@ -47,11 +48,13 @@ final router = GoRouter(
     ),
 
     // Añadir gasto se abre por encima, a pantalla completa y sin barra inferior.
+    // Si se le pasa un gasto en "extra", se abre en modo edición:
+    //   context.push('/anadir', extra: gasto);
     GoRoute(
       path: '/anadir',
-      pageBuilder: (context, state) => const MaterialPage(
+      pageBuilder: (context, state) => MaterialPage(
         fullscreenDialog: true,
-        child: AnadirGastoScreen(),
+        child: AnadirGastoScreen(gasto: state.extra as Gasto?),
       ),
     ),
   ],
