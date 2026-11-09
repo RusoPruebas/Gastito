@@ -4,8 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/router.dart';
 import 'app/theme.dart';
+import 'data/local/almacen_local.dart';
 
-void main() {
+Future<void> main() async {
+  // Necesario antes de hacer cosas asíncronas al arrancar.
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Abrimos la base de datos local antes de mostrar la app.
+  await AlmacenLocal.iniciar();
+
   // ProviderScope es lo que permite usar Riverpod en toda la app.
   runApp(const ProviderScope(child: GastitoApp()));
 }
