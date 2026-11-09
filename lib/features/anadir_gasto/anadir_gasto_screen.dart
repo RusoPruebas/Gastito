@@ -6,11 +6,13 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme.dart';
 import '../../data/generar_id.dart';
+import '../../data/preferencias.dart';
 import '../../data/providers.dart';
 import '../../data/sugerir_categoria.dart';
 import '../../models/categoria.dart';
 import '../../models/gasto.dart';
 import '../../widgets/icono_categoria.dart';
+import '../categorias/editor_categoria.dart';
 
 /// Formulario para crear un gasto nuevo o editar uno que ya existe.
 class AnadirGastoScreen extends ConsumerStatefulWidget {
@@ -72,8 +74,9 @@ class _AnadirGastoScreenState extends ConsumerState<AnadirGastoScreen> {
   }
 
   void _alCambiarComercio(String texto) {
-    // Si el usuario ya eligió categoría a mano, no se la cambiamos.
-    if (_categoriaElegidaAMano) return;
+    // Si el usuario ya eligió categoría a mano, o ha desactivado la opción
+    // en Registro automático, no se la cambiamos.
+    if (_categoriaElegidaAMano || !ref.read(categorizarPorComercioProvider)) return;
     final sugerida = sugerirCategoria(texto);
     if (sugerida != null && sugerida != _categoriaId) {
       setState(() => _categoriaId = sugerida);
@@ -368,7 +371,16 @@ class _AnadirGastoScreenState extends ConsumerState<AnadirGastoScreen> {
                 }),
               ),
             _BotonNuevaCategoria(
-              alPulsar: () => _avisar('Crear categorías llegará muy pronto'),
+              alPulsar: () async {
+                // Crea la categoría y la deja elegida directamente.
+                final nueva = await abrirEditorCategoria(context);
+                if (nueva != null) {
+                  setState(() {
+                    _categoriaId = nueva.id;
+                    _categoriaElegidaAMano = true;
+                  });
+                }
+              },
             ),
           ],
         ),
