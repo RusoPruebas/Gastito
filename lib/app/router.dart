@@ -1,7 +1,9 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../data/sesion.dart';
 import '../features/acceso/acceso_screen.dart';
 import '../features/anadir_gasto/anadir_gasto_screen.dart';
 import '../features/automatico/automatico_screen.dart';
@@ -13,14 +15,31 @@ import '../features/presupuesto/presupuesto_screen.dart';
 import '../models/gasto.dart';
 import '../widgets/shell_principal.dart';
 
+/// Avisa al router cada vez que alguien entra o sale,
+/// para que vuelva a comprobar a qué pantalla debe ir.
+class _AvisoCambiosSesion extends ChangeNotifier {
+  _AvisoCambiosSesion() {
+    _suscripcion = FirebaseAuth.instance.authStateChanges().listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<User?> _suscripcion;
+
+  @override
+  void dispose() {
+    _suscripcion.cancel();
+    super.dispose();
+  }
+}
+
 /// Todas las rutas (pantallas) de la app.
 final router = GoRouter(
   initialLocation: '/inicio',
+  refreshListenable: _AvisoCambiosSesion(),
 
   // Se ejecuta antes de cada cambio de pantalla.
   // Sin sesión → al acceso. Con sesión, no tiene sentido ver el acceso → a Inicio.
   redirect: (context, state) {
-    final conSesion = SesionNotifier.haySesionGuardada();
+    final conSesion = FirebaseAuth.instance.currentUser != null;
     final enAcceso = state.matchedLocation == '/acceso';
 
     if (!conSesion && !enAcceso) return '/acceso';

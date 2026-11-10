@@ -1,0 +1,43 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "gastito-a1b67",
+          "appId": "1:77861056752:android:153f069be90c0607d6d235",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "gastito-a1b67",
+          "configurations": {
+            "android": "1:77861056752:android:153f069be90c0607d6d235",
+            "ios": "1:77861056752:ios:2a7d62b7c70ee538d6d235",
+            "web": "1:77861056752:web:da44f07973aa407bd6d235"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "europe-southwest1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

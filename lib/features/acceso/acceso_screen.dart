@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../data/sesion.dart';
@@ -20,6 +19,7 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
   bool _abierto = false; // ¿el panel está subido?
   bool _registro = false; // false = Iniciar sesión, true = Crear cuenta
   bool _ocultarClave = true;
+  bool _cargando = false;
 
   final _nombre = TextEditingController();
   final _email = TextEditingController();
@@ -56,18 +56,34 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
     });
     if (_errorNombre != null || _errorEmail != null || _errorClave != null) return;
 
-    // Al iniciar sesión no tenemos el nombre: usamos lo que va antes de la @.
-    final nombreFinal = _registro ? nombre : _nombreDesdeEmail(email);
-
-    await ref.read(sesionProvider.notifier).iniciar(
-          Sesion(nombre: nombreFinal, email: email),
-        );
-    if (mounted) context.go('/inicio');
+    setState(() => _cargando = true);
+    final sesion = ref.read(sesionProvider.notifier);
+    try {
+      if (_registro) {
+        await sesion.registrar(nombre: nombre, email: email, clave: clave);
+      } else {
+        await sesion.entrar(email: email, clave: clave);
+      }
+      // No hace falta navegar: el router ve que hay sesión y te lleva a Inicio.
+    } catch (error) {
+      if (mounted) _avisar(mensajeErrorAuth(error));
+    } finally {
+      if (mounted) setState(() => _cargando = false);
+    }
   }
 
-  String _nombreDesdeEmail(String email) {
-    final parte = email.split('@').first;
-    return parte.isEmpty ? 'Hola' : parte[0].toUpperCase() + parte.substring(1);
+  Future<void> _recuperarClave() async {
+    final email = _email.text.trim();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      setState(() => _errorEmail = 'Escribe tu email para recuperar la contraseña');
+      return;
+    }
+    try {
+      await ref.read(sesionProvider.notifier).recuperarClave(email);
+      if (mounted) _avisar('Te hemos enviado un email para cambiar la contraseña');
+    } catch (error) {
+      if (mounted) _avisar(mensajeErrorAuth(error));
+    }
   }
 
   @override
@@ -286,15 +302,21 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
-              onPressed: () => _avisar('Recuperar la contraseña llegará al conectar Firebase'),
+              onPressed: _recuperarClave,
               child: const Text('¿Has olvidado la contraseña?'),
             ),
           )
         else
           const SizedBox(height: 16),
         FilledButton(
-          onPressed: _entrar,
-          child: Text(_registro ? 'Crear cuenta' : 'Iniciar sesión'),
+          onPressed: _cargando ? null : _entrar,
+          child: _cargando
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                )
+              : Text(_registro ? 'Crear cuenta' : 'Iniciar sesión'),
         ),
         const SizedBox(height: 14),
         const _TextoLegal(),

@@ -3,21 +3,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/categoria.dart';
 import '../models/gasto.dart';
 import '../models/presupuesto.dart';
+import 'firebase/repositorios_firestore.dart';
 import 'local/repositorios_locales.dart';
 import 'repositorios.dart';
+import 'sesion.dart';
 
 // ─── Qué repositorio se usa ───────────────────────────────────────────
-// ESTE es el único sitio que habrá que tocar para pasar a Supabase:
-// cambiar GastosRepositoryLocal() por GastosRepositorySupabase(), etc.
+// Con sesión iniciada → Firestore, en la carpeta de ese usuario.
+// Sin sesión → la versión local (en la práctica no pasa, porque el router
+// no deja entrar sin sesión, pero así nunca falla).
+//
+// Como dependen del uid, si cambia el usuario se vuelven a crear
+// y todas las pantallas cargan los datos del nuevo usuario solas.
 
-final gastosRepositoryProvider =
-    Provider<GastosRepository>((ref) => GastosRepositoryLocal());
+final _uidProvider = Provider<String?>(
+  (ref) => ref.watch(sesionProvider.select((sesion) => sesion?.uid)),
+);
 
-final categoriasRepositoryProvider =
-    Provider<CategoriasRepository>((ref) => CategoriasRepositoryLocal());
+final gastosRepositoryProvider = Provider<GastosRepository>((ref) {
+  final uid = ref.watch(_uidProvider);
+  return uid == null ? GastosRepositoryLocal() : GastosRepositoryFirestore(uid);
+});
 
-final presupuestoRepositoryProvider =
-    Provider<PresupuestoRepository>((ref) => PresupuestoRepositoryLocal());
+final categoriasRepositoryProvider = Provider<CategoriasRepository>((ref) {
+  final uid = ref.watch(_uidProvider);
+  return uid == null ? CategoriasRepositoryLocal() : CategoriasRepositoryFirestore(uid);
+});
+
+final presupuestoRepositoryProvider = Provider<PresupuestoRepository>((ref) {
+  final uid = ref.watch(_uidProvider);
+  return uid == null ? PresupuestoRepositoryLocal() : PresupuestoRepositoryFirestore(uid);
+});
 
 // ─── Los datos que usan las pantallas ─────────────────────────────────
 // Una pantalla hace ref.watch(gastosProvider) y se redibuja sola

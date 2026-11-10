@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "77861056752",
+    "project_id": "gastito-a1b67",
+    "storage_bucket": "gastito-a1b67.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:77861056752:android:153f069be90c0607d6d235",
+        "android_client_info": {
+          "package_name": "com.ismael.gastito"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBd82Zt2XoAw_1wOFPVjo8105xj0F8Bl3Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
